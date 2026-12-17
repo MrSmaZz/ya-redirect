@@ -1,33 +1,33 @@
 {
   "name": "Быстрый переход",
   "short_name": "Переход",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/ya-redirect/index.html",
+  "scope": "/ya-redirect/",
   "display": "standalone",
   "background_color": "#141414",
   "theme_color": "#141414",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "/ya-redirect/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/ya-redirect/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/ya-redirect/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
   ],
   "share_target": {
-    "action": "./index.html",
+    "action": "/ya-redirect/index.html",
     "method": "GET",
     "params": {
       "title": "title",
