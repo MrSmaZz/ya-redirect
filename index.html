@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Быстрый переход</title>
-  <link rel="manifest" href="./manifest.json">
+  <link rel="manifest" href="/ya-redirect/manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/ya-redirect/icon-192.png">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -71,7 +72,7 @@
 
   <script>
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("/ya-redirect/sw.js").catch(() => {});
     }
 
     const domainInput = document.getElementById("domain");
