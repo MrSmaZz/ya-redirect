@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Быстрый переход</title>
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #141414;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #1f1f1f;
+      border: 1px solid #333;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    h2 { margin: 0 0 16px; font-size: 18px; text-align: center; }
+    label { display: block; font-size: 12px; color: #aaa; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #3a3a3a;
+      background: #2b2b2b;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus { border-color: #ff5500; }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #ff5500;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hint { font-size: 12px; color: #888; margin-top: 12px; text-align: center; line-height: 1.4; }
+    .error { color: #ff5c5c; font-size: 13px; margin-top: 10px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Быстрый переход</h2>
+    <label for="domain">Целевой домен</label>
+    <input type="text" id="domain" placeholder="example.com">
+
+    <label for="source-url">Ссылка</label>
+    <input type="url" id="source-url" placeholder="https://kinopoisk.ru...">
+
+    <button type="button" id="open-btn">▶ Открыть</button>
+    <div class="error" id="error"></div>
+    <div class="hint">Установите страницу как приложение в Chrome, чтобы отправлять сюда ссылки через меню «Поделиться».</div>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const domainInput = document.getElementById("domain");
+    const urlInput = document.getElementById("source-url");
+    const errorEl = document.getElementById("error");
+    const STORAGE_KEY = "redirector_target_domain";
+
+    function cleanDomain(raw) {
+      if (!raw) return "";
+      let d = raw.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "").split(/[/?#@\s]/)[0];
+      return /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i.test(d) ? d : "";
+    }
+
+    domainInput.value = cleanDomain(localStorage.getItem(STORAGE_KEY));
+
+    domainInput.addEventListener("input", () => {
+      const valid = cleanDomain(domainInput.value);
+      if (valid) localStorage.setItem(STORAGE_KEY, valid);
+    });
+
+    function redirect(rawUrl) {
+      errorEl.textContent = "";
+      const domain = cleanDomain(domainInput.value);
+      if (!domain) {
+        errorEl.textContent = "Сначала укажите корректный целевой домен.";
+        return;
+      }
+
+      const match = (rawUrl || "").match(/https?:\/\/[^\s]+/i);
+      const extracted = match ? match[0] : rawUrl.trim();
+
+      if (!extracted) {
+        errorEl.textContent = "Ссылка не найдена.";
+        return;
+      }
+
+      try {
+        const parsed = new URL(extracted.startsWith("http") ? extracted : "https://" + extracted);
+        const targetPath = `${domain}${parsed.pathname}${parsed.search}`;
+        const fallbackUrl = encodeURIComponent(`https://${targetPath}`);
+
+        if (/Android/i.test(navigator.userAgent)) {
+          const intentUrl = `intent://${targetPath}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${fallbackUrl};end`;
+          location.replace(intentUrl);
+        } else {
+          location.replace(`https://${targetPath}`);
+        }
+      } catch {
+        errorEl.textContent = "Не удалось распознать ссылку.";
+      }
+    }
+
+    document.getElementById("open-btn").addEventListener("click", () => redirect(urlInput.value));
+
+    const params = new URLSearchParams(location.search);
+    const sharedData = params.get("url") || params.get("text") || "";
+    if (sharedData) {
+      urlInput.value = sharedData;
+      if (cleanDomain(domainInput.value)) {
+        redirect(sharedData);
+      }
+    }
+  </script>
+</body>
+</html>
